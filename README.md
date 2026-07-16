@@ -1,4 +1,4 @@
-# AI-Powered Personal Finance Manager 💰🤖
+# AI-Powered Personal Finance Manager
 
 A web-based personal finance application built with **Django**, **Bootstrap 5**, and **Scikit-Learn**. This application doesn't just record income and expenses; it uses machine learning to automatically categorize transactions based on merchant names and forecasts spending behaviors for the upcoming week using regression modeling.
 
@@ -6,7 +6,7 @@ The user interface has been designed with a warm, modern **Red and Brown theme**
 
 ---
 
-## 🚀 Key Features
+##  Key Features
 
 * **Smart Transaction Categorization (NLP):** Instead of manually picking categories, the app uses a Text Classification model (`TfidfVectorizer` + `LogisticRegression`) trained on common spending habits to automatically label expenses (e.g., entering "Starbucks" automatically drops it into *Food & Dining*).
 * **AI Expenditure Forecasting:** A built-in Predictive Analysis engine (`LinearRegression`) tracks daily historical spending patterns over time to forecast estimated costs for the upcoming 7 days.
@@ -15,7 +15,7 @@ The user interface has been designed with a warm, modern **Red and Brown theme**
 
 ---
 
-## 🛠️ Tech Stack & Dependencies
+##  Tech Stack & Dependencies
 
 * **Backend Framework:** Django (Python)
 * **Frontend Design:** Bootstrap 5, Chart.js, HTML5, Vanilla JavaScript
@@ -24,7 +24,7 @@ The user interface has been designed with a warm, modern **Red and Brown theme**
 
 ---
 
-## ⚙️ Getting Started Locally
+##  Getting Started Locally
 
 Follow these quick steps to get the project cloned, configured, and running on your local machine.
 
