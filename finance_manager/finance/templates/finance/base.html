@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Finance Manager</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Theme Styling -->
+    <style>
+        :root {
+            --theme-brown-dark: #3E2723;   /* Deep Warm Brown */
+            --theme-brown-light: #D7CCC8;  /* Soft Creamy Brown Accent */
+            --theme-red: #B71C1C;          /* Deep Crimson Red */
+            --theme-red-hover: #7F0000;    /* Darker Red for Button Hover state */
+            --theme-bg: #FDFBF7;           /* Off-white canvas with a tint of brown warmness */
+        }
+
+        body {
+            background-color: var(--theme-bg);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Top Navigation Custom styling */
+        .custom-navbar {
+            background-color: var(--theme-brown-dark) !important;
+            border-bottom: 4px solid var(--theme-red);
+        }
+
+        /* Override success button to display our Theme Red */
+        .btn-theme-red {
+            background-color: var(--theme-red);
+            color: rgb(255, 255, 255);
+            border: none;
+            transition: all 0.2s ease;
+        }
+        .btn-theme-red:hover {
+            background-color: var(--theme-red-hover);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Clean cards adjustments */
+        .card {
+            border: 1px solid rgba(62, 39, 35, 0.1);
+            border-radius: 12px;
+        }
+
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">AI Personal Finance Manager</span>
+        </div>
+    </nav>
+    <div class="container my-4">
+        {% block content %}
+        <!-- Child templates inject code here -->
+        {% endblock %}
+    </div>
+</body>
+</html>

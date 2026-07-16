@@ -1,0 +1,9 @@
+# Virtual Environment folder
+venv/
+
+# Local SQL Database
+db.sqlite3
+
+# Python compiled cache folders
+__pycache__/
+*.pyc

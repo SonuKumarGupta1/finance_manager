@@ -1,0 +1,182 @@
+{% extends 'finance/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Form Sidebar Section -->
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm mb-4 bg-white">
+            <h4 class="card-title fw-bold" style="color: var(--theme-brown-dark);">📝 Add Transaction</h4>
+            <hr style="color: var(--theme-red); height: 2px;">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Transaction Date</label>
+                    <input type="date" name="date" class="form-control" required value="{{ today }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Merchant Name</label>
+                    <input type="text" name="merchant" class="form-control" placeholder="e.g. Starbucks, Target" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Amount ($)</label>
+                    <input type="number" name="amount" step="0.01" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Transaction Type</label>
+                    <select name="type" class="form-select">
+                        <option value="Expense">Expense</option>
+                        <option value="Income">Income</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-theme-red w-100 fw-bold py-2 shadow-sm">Log Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Metrics and Visualization Area -->
+    <div class="col-md-8">
+        <!-- KPI Block Row -->
+        <div class="row text-center mb-4">
+            <div class="col-sm-4 mb-2">
+                <div class="card p-3 shadow-sm text-white" style="background-color: var(--theme-brown-dark);">
+                    <h6 class="text-uppercase tracking-wider small opacity-75">Total Income</h6>
+                    <h3 class="fw-bold">${{ total_income|floatformat:2 }}</h3>
+                </div>
+            </div>
+            <div class="col-sm-4 mb-2">
+                <div class="card p-3 shadow-sm text-white" style="background-color: var(--theme-red);">
+                    <h6 class="text-uppercase tracking-wider small opacity-75">Total Expenses</h6>
+                    <h3 class="fw-bold">${{ total_expense|floatformat:2 }}</h3>
+                </div>
+            </div>
+            <div class="col-sm-4 mb-2">
+                <div class="card p-3 shadow-sm" style="background-color: var(--theme-brown-light); color: var(--theme-brown-dark);">
+                    <h6 class="text-uppercase tracking-wider small fw-bold opacity-75">Net Balance</h6>
+                    <h3 class="fw-bold">${{ net_balance|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Visualization and ML Forecast Row -->
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card p-3 shadow-sm bg-white">
+                    <h5 class="fw-bold" style="color: var(--theme-brown-dark);">🍕 Spend Breakdown</h5>
+                    <div class="p-2">
+                        <canvas id="categoryPieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card p-3 shadow-sm bg-white">
+                    <h5 class="fw-bold" style="color: var(--theme-brown-dark);">🔮 AI Next-Week Forecast</h5>
+                    {% if forecast_available %}
+                        <table class="table table-sm table-hover mt-2">
+                            <thead style="border-bottom: 2px solid var(--theme-brown-light);">
+                                <tr><th>Date</th><th>Predicted Cost</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for f_date, pred in zipped_forecast %}
+                                <tr>
+                                    <td>{{ f_date }}</td>
+                                    <td class="fw-bold" style="color: var(--theme-red);">${{ pred }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    {% else %}
+                        <p class="text-muted small mt-3 p-3 bg-light rounded border">Add at least two separate days of expenses to activate predictive analysis.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Logs Data Grid -->
+<div class="card p-4 shadow-sm mt-2 bg-white">
+    <h5 class="fw-bold mb-3" style="color: var(--theme-brown-dark);">Transaction Log History</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead style="background-color: var(--theme-brown-dark); color: white;">
+                <tr>
+                    <th class="p-3" style="border-top-left-radius: 8px;">Date</th>
+                    <th class="p-3">Merchant Name</th>
+                    <th class="p-3">Category</th>
+                    <th class="p-3">Amount</th>
+                    <th class="p-3" style="border-top-right-radius: 8px;">Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr style="border-bottom: 1px solid #f0eae4;">
+                    <td class="p-3">{{ tx.date }}</td>
+                    <td class="fw-semibold">{{ tx.merchant }}</td>
+                    <td>
+                        <span class="badge" style="background-color: var(--theme-brown-light); color: var(--theme-brown-dark);">
+                            {{ tx.category }}
+                        </span>
+                    </td>
+                    <td class="p-3 fw-bold {% if tx.type == 'Income' %}text-success{% else %}text-danger{% endif %}">
+                        ${{ tx.amount }}
+                    </td>
+                    <td>
+                        {% if tx.type == 'Income' %}
+                            <span class="small fw-bold text-uppercase text-success">
+                                {{ tx.type }}
+                            </span>
+                        {% else %}
+                            <span class="small fw-bold text-uppercase" style="color: var(--theme-red);">
+                                {{ tx.type }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted p-4">No historical transactions logged in SQLite database yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- HTML Data Bridge Elements (Safe for IDE Linters) -->
+<div id="chart-data-bridge" 
+     data-categories="{{ categories|safe }}" 
+     data-amounts="{{ amounts|safe }}" 
+     style="display: none;">
+</div>
+
+<!-- JavaScript to Render Chart.js -->
+<script>
+    const dataBridge = document.getElementById('chart-data-bridge');
+    const rawCategories = dataBridge.getAttribute('data-categories').replace(/'/g, '"');
+    const rawAmounts = dataBridge.getAttribute('data-amounts');
+    
+    const chartLabels = JSON.parse(rawCategories || "[]");
+    const chartData = JSON.parse(rawAmounts || "[]");
+
+    const ctx = document.getElementById('categoryPieChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: chartLabels,
+            datasets: [{
+                data: chartData,
+                /* Beautiful alternating Red and Brown Hex Palette */
+                backgroundColor: ['#B71C1C', '#3E2723', '#E53935', '#5D4037', '#EF5350', '#8D6E63']
+            }]
+        },
+        options: { 
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
